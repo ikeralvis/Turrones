@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a0d1a">
+<title>Concurso de Turrones 🎄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wine:#4a0d1a; --wine2:#7a1429; --gold:#e9c46a; --gold2:#b8862b; --cream:#fff6e5;
+  --pine:#0f3b2e; --card:#5c1022cc;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--cream);
+  background:radial-gradient(1200px 700px at 50% -10%,#8b1a33 0%,var(--wine) 55%,#2a0610 100%) fixed;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px 60px}
+h1,h2,h3{font-family:'Playfair Display',serif;margin:0}
+.brand{text-align:center;padding:10px 0 4px}
+.brand .top{letter-spacing:.35em;font-size:.7rem;color:var(--gold);text-transform:uppercase}
+.brand h1{font-size:2.1rem;font-weight:800;background:linear-gradient(180deg,#fff0c2,var(--gold) 55%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1;margin-top:4px}
+.garland{height:14px;margin:10px auto 6px;max-width:320px;background:
+  radial-gradient(circle at 10px 7px,#ff5a5f 4px,transparent 5px) 0 0/40px 14px repeat-x,
+  radial-gradient(circle at 30px 7px,var(--gold) 4px,transparent 5px) 0 0/40px 14px repeat-x,
+  linear-gradient(var(--gold2),var(--gold2)) 0 6px/100% 1px no-repeat;opacity:.9}
+.card{background:var(--card);border:1.5px solid #e9c46a66;border-radius:20px;padding:16px;margin:14px 0;backdrop-filter:blur(4px);box-shadow:0 8px 30px #0006, inset 0 0 0 4px #00000022}
+.gold-frame{border:2px solid var(--gold);box-shadow:0 0 0 4px #4a0d1a,0 0 0 5px var(--gold2),0 10px 30px #0008}
+button{font:inherit;cursor:pointer;border:0}
+.btn{display:block;width:100%;padding:14px 18px;border-radius:14px;font-weight:800;font-size:1.05rem;color:#3a0a14;background:linear-gradient(180deg,#fff0c2,var(--gold) 50%,var(--gold2));box-shadow:0 4px 0 #8a6217,0 8px 18px #0006;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6217}
+.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold);box-shadow:none}
+.btn[disabled]{opacity:.4;filter:grayscale(.6);pointer-events:none}
+.sub{color:#f3dcc0;opacity:.85;font-size:.92rem;text-align:center;margin:6px 0 14px}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.person{padding:22px 8px;border-radius:18px;background:linear-gradient(160deg,var(--wine2),#3a0a14);border:1.5px solid var(--gold);color:var(--gold);font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;text-align:center}
+.person span{display:block;font-size:1.8rem;margin-bottom:4px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--gold)}
+.top-bar a{color:#f3dcc0;text-decoration:underline;font-size:.8rem}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tab{flex:1;padding:10px 4px;border-radius:12px;background:#00000033;color:#f3dcc0;font-weight:800;font-size:.85rem;border:1px solid #e9c46a44}
+.tab.on{background:linear-gradient(180deg,#fff0c2,var(--gold));color:#3a0a14}
+.photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#2a0610;display:block}
+.ph-empty{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:14px;border:2px dashed #e9c46a88;color:var(--gold);font-size:3rem;background:#2a061066}
+input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid #e9c46a88;background:#2a0610aa;color:var(--cream);font:inherit;margin:10px 0}
+input[type=file]{display:none}
+.row{display:flex;gap:10px;align-items:center}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.75rem;font-weight:800}
+.pill.ok{background:#2f9e6a;color:#fff}.pill.todo{background:var(--gold);color:#3a0a14}.pill.no{background:#ffffff22;color:#f3dcc0}
+.tcard{display:flex;gap:12px;align-items:center;text-align:left;width:100%;color:inherit;background:none;padding:0}
+.tcard img,.tcard .ph-empty{width:84px;height:84px;aspect-ratio:1;border-radius:12px;object-fit:cover;flex:none;font-size:1.6rem}
+.tcard h3{font-size:1.15rem}
+.cat{margin:16px 0}
+.cat .lbl{display:flex;justify-content:space-between;font-weight:800;margin-bottom:4px}
+.cat .hint{font-size:.75rem;font-weight:400;opacity:.75}
+.stars{display:flex;gap:6px}
+.star{flex:1;padding:10px 0;font-size:1.6rem;line-height:1;border-radius:12px;background:#00000033;color:#ffffff44;border:1px solid #e9c46a33}
+.star.on{color:var(--gold);background:#e9c46a22;border-color:var(--gold)}
+.progress{height:12px;border-radius:99px;background:#00000055;overflow:hidden;border:1px solid #e9c46a55}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),#fff0c2);transition:width .5s}
+.who{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e9c46a33;font-size:.95rem}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:18px 0 6px}
+.pod{flex:1;text-align:center}
+.pod .medal{font-size:2.2rem}
+.pod img,.pod .ph-empty{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid var(--gold)}
+.pod .nm{font-family:'Playfair Display',serif;font-weight:800;margin-top:6px;line-height:1.1}
+.pod .pts{color:var(--gold);font-weight:800}
+.pod .step{margin-top:6px;border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:800;color:#3a0a14;padding-top:6px}
+.p1 .step{height:92px;background:linear-gradient(180deg,#fff0c2,var(--gold),var(--gold2))}
+.p2 .step{height:64px;background:linear-gradient(180deg,#f4f4f4,#b9bfc6,#8b929a)}
+.p3 .step{height:44px;background:linear-gradient(180deg,#f0c49a,#c9854a,#8a5326)}
+.catwin{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #e9c46a33}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:#3a0a14;font-weight:800;padding:10px 18px;border-radius:99px;z-index:9;box-shadow:0 6px 20px #0008}
+.err{background:#ffdddd22;border:1px solid #ff8a8a;padding:14px;border-radius:14px;line-height:1.5}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+.shine{animation:shine 3s ease-in-out infinite}
+@keyframes shine{50%{filter:brightness(1.25)}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+<main id="app"><div class="sub" style="margin-top:80px">Cargando… 🎄</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+/* ---------- Datos fijos ---------- */
+const PEOPLE = [
+  {id:'iker',name:'Iker',e:'🎅'},{id:'mikel',name:'Mikel',e:'🦌'},
+  {id:'lierni',name:'Lierni',e:'⛄'},{id:'maider',name:'Maider',e:'🎁'}
+];
+const CATS = [
+  {k:'sabor',n:'Sabor',h:'¿Está buenísimo?',e:'😋'},
+  {k:'originalidad',n:'Originalidad',h:'¿Qué idea de relleno!',e:'💡'},
+  {k:'crujintuz',n:'Crujintuz',h:'Crujiente y textura',e:'🥜'},
+  {k:'presentacion',n:'Presentación',h:'Vistoso y premium',e:'✨'},
+  {k:'navidad',n:'Toque navideño',h:'Espíritu de la Navidad',e:'🎄'}
+];
+const NEEDED = PEOPLE.length*(PEOPLE.length-1);
+const pName = id => (PEOPLE.find(p=>p.id===id)||{}).name||id;
+const pEmoji = id => (PEOPLE.find(p=>p.id===id)||{}).e||'';
+
+/* ---------- Estado ---------- */
+const S = { me:localStorage.getItem('turron_me'), tab:'votar', rating:null, draft:null,
+            turrones:{}, votes:[], revealed:false, sig:'', pendingPhoto:null, editName:null };
+let sb=null;
+const $app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* ---------- Carga ---------- */
+async function load(){
+  const [t,v,c]=await Promise.all([
+    sb.from('turrones').select('*'),sb.from('votes').select('*'),sb.from('config').select('*').eq('id',1).maybeSingle()]);
+  if(t.error||v.error) throw (t.error||v.error);
+  const turrones={}; (t.data||[]).forEach(r=>turrones[r.owner]=r);
+  const sig=JSON.stringify([ (t.data||[]).map(r=>[r.owner,r.name,r.updated_at]), v.data, c.data&&c.data.revealed ]);
+  const changed=sig!==S.sig; S.sig=sig;
+  S.turrones=turrones; S.votes=v.data||[]; S.revealed=!!(c.data&&c.data.revealed);
+  return changed;
+}
+const myVote=t=>S.votes.find(v=>v.voter===S.me&&v.target===t);
+const myDone=()=>S.votes.filter(v=>v.voter===S.me).length;
+
+/* ---------- Render ---------- */
+function brand(){return `<div class="brand"><div class="top">Navidad · Edición Rellenos</div><h1>Concurso de Turrones</h1><div class="garland"></div></div>`}
+
+function render(){
+  if(!S.me) return renderLogin();
+  if(S.rating) return renderRate();
+  const head=`${brand()}<div class="top-bar"><span>${pEmoji(S.me)} Hola, <b>${esc(pName(S.me))}</b></span><a href="#" id="logout">No soy yo</a></div>
+  <div class="tabs">
+    <button class="tab ${S.tab==='mio'?'on':''}" data-tab="mio">Mi turrón</button>
+    <button class="tab ${S.tab==='votar'?'on':''}" data-tab="votar">Votar</button>
+    <button class="tab ${S.tab==='res'?'on':''}" data-tab="res">Resultados</button></div>`;
+  let body='';
+  if(S.tab==='mio') body=viewMine(); else if(S.tab==='votar') body=viewVote(); else body=viewResults();
+  $app.innerHTML=head+body;
+  bind();
+  if(S.tab==='res'&&S.revealed&&!S._confettiDone){S._confettiDone=true;confetti()}
+}
+
+function renderLogin(){
+  $app.innerHTML=`${brand()}<p class="sub">¿Quién eres? Elige tu nombre 🎅</p>
+  <div class="people">${PEOPLE.map(p=>`<button class="person" data-me="${p.id}"><span>${p.e}</span>${p.name}</button>`).join('')}</div>`;
+  $app.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{S.me=b.dataset.me;localStorage.setItem('turron_me',S.me);S.tab=S.turrones[S.me]?'votar':'mio';render()});
+}
+
+function viewMine(){
+  const t=S.turrones[S.me]||{};
+  const photo=S.pendingPhoto||t.photo;
+  const name=S.editName!==null?S.editName:(t.name||'');
+  return `<div class="card gold-frame">
+    <h2 style="text-align:center;margin-bottom:12px">Tu turrón</h2>
+    <label for="file">${photo?`<img class="photo" src="${photo}" alt="">`:`<div class="ph-empty">📸</div>`}</label>
+    <input type="file" id="file" accept="image/*" capture="environment">
+    <div class="row" style="margin-top:10px"><label class="btn ghost" for="file" style="text-align:center">${photo?'Cambiar foto':'Hacer / elegir foto'}</label></div>
+    <input type="text" id="tname" maxlength="40" placeholder="Nombre del turrón (opcional)" value="${esc(name)}">
+    <button class="btn" id="save" ${photo?'':'disabled'}>Guardar mi turrón</button>
+    ${t.photo?'<p class="sub" style="margin-bottom:0">✅ Ya está guardado. Puedes cambiarlo cuando quieras.</p>':''}
+  </div>`;
+}
+
+function viewVote(){
+  const others=PEOPLE.filter(p=>p.id!==S.me);
+  const done=myDone();
+  return `<p class="sub">Puntúa los turrones de los demás (1–5 en cada categoría). El tuyo no se vota.</p>
+  <div class="progress"><i style="width:${done/others.length*100}%"></i></div>
+  <p class="sub" style="margin-top:6px">${done} de ${others.length} votados</p>
+  ${others.map(p=>{const t=S.turrones[p.id];const v=myVote(p.id);
+    const pill=!t?'<span class="pill no">Aún sin turrón</span>':v?'<span class="pill ok">Votado ✓ (editar)</span>':'<span class="pill todo">Toca para votar</span>';
+    return `<div class="card"><button class="tcard" data-rate="${p.id}" ${t?'':'disabled'}>
+      ${t&&t.photo?`<img src="${t.photo}" alt="">`:'<div class="ph-empty">🍫</div>'}
+      <div><h3>${esc(t&&t.name?t.name:'Turrón de '+p.name)}</h3><div class="sub" style="text-align:left;margin:2px 0 6px">de ${p.name} ${p.e}</div>${pill}</div></button></div>`}).join('')}`;
+}
+
+function viewResults(){
+  const n=S.votes.length;
+  const pct=Math.min(100,n/NEEDED*100);
+  const can=n>=NEEDED && !S.revealed;
+  let html='';
+  if(!S.revealed){
+    html+=`<div class="card"><h3 style="text-align:center">🔒 El veredicto final</h3>
+      <p class="sub">Se desbloquea cuando todos hayan votado todos los turrones.</p>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+      <p class="sub" style="margin-top:6px"><b>${n}</b> de ${NEEDED} votaciones</p>
+      ${PEOPLE.map(p=>{const c=S.votes.filter(v=>v.voter===p.id).length;return `<div class="who"><span>${p.e} ${p.name}</span><span>${c}/${PEOPLE.length-1} ${c===PEOPLE.length-1?'✅':''}</span></div>`}).join('')}
+      <button class="btn shine" id="reveal" style="margin-top:16px" ${can?'':'disabled'}>🏆 Revelar ganadores</button></div>`;
+    return html;
+  }
+  const rows=PEOPLE.map(p=>{
+    const vs=S.votes.filter(v=>v.target===p.id);
+    const tot=vs.reduce((a,v)=>a+CATS.reduce((s,c)=>s+v[c.k],0),0);
+    const avg={}; CATS.forEach(c=>avg[c.k]=vs.length?vs.reduce((s,v)=>s+v[c.k],0)/vs.length:0);
+    return {p,t:S.turrones[p.id]||{},tot,avg,max:vs.length*CATS.length*5};
+  }).sort((a,b)=>b.tot-a.tot);
+  const pod=i=>{const r=rows[i];if(!r)return '';const m=['🥇','🥈','🥉'][i];
+    return `<div class="pod p${i+1}"><div class="medal">${m}</div>${r.t.photo?`<img src="${r.t.photo}" alt="">`:'<div class="ph-empty">🍫</div>'}
+    <div class="nm">${esc(r.t.name||'Turrón de '+r.p.name)}</div><div class="sub" style="margin:0">${r.p.name}</div><div class="pts">${r.tot} pts</div><div class="step">${i+1}</div></div>`};
+  html+=`<div class="card gold-frame"><h2 style="text-align:center">🏆 ¡Tenemos ganador! 🏆</h2>
+    <div class="podium">${pod(1)}${pod(0)}${pod(2)}</div></div>`;
+  if(rows[3]) html+=`<div class="card"><div class="who"><span>4º · ${esc(rows[3].t.name||'Turrón de '+rows[3].p.name)} (${rows[3].p.name})</span><span>${rows[3].tot} pts</span></div></div>`;
+  html+=`<div class="card"><h3 style="margin-bottom:8px">Mejor en cada categoría</h3>`+CATS.map(c=>{
+    const best=[...rows].sort((a,b)=>b.avg[c.k]-a.avg[c.k])[0];
+    return `<div class="catwin"><span>${c.e} ${c.n}</span><span><b>${esc(best.p.name)}</b> · ${best.avg[c.k].toFixed(1)}</span></div>`}).join('')+`</div>`;
+  html+=`<div class="card"><h3 style="margin-bottom:8px">Puntuación media</h3>`+rows.map(r=>`<div class="who"><span>${r.p.e} ${r.p.name}</span><span>${(r.tot/Math.max(1,r.max/5)).toFixed(2)} / 5</span></div>`).join('')+`</div>`;
+  return html;
+}
+
+function renderRate(){
+  const id=S.rating,t=S.turrones[id]||{};
+  $app.innerHTML=`${brand()}
+  <div class="card gold-frame">${t.photo?`<img class="photo" src="${t.photo}" alt="">`:''}
+  <h2 style="text-align:center;margin-top:12px">${esc(t.name||'Turrón de '+pName(id))}</h2>
+  <div class="sub" style="margin-bottom:0">de ${pName(id)} ${pEmoji(id)}</div></div>
+  <div class="card">${CATS.map(c=>`<div class="cat"><div class="lbl"><span>${c.e} ${c.n}</span><span class="hint">${c.h}</span></div>
+    <div class="stars" data-cat="${c.k}">${[1,2,3,4,5].map(n=>`<button class="star ${S.draft[c.k]>=n?'on':''}" data-n="${n}">★</button>`).join('')}</div></div>`).join('')}
+    <button class="btn" id="send" ${CATS.every(c=>S.draft[c.k])?'':'disabled'}>Guardar voto</button>
+    <button class="btn ghost" id="back" style="margin-top:10px">Volver</button></div>`;
+  $app.querySelectorAll('.stars').forEach(el=>el.querySelectorAll('.star').forEach(b=>b.onclick=()=>{S.draft[el.dataset.cat]=+b.dataset.n;renderRate()}));
+  document.getElementById('back').onclick=()=>{S.rating=null;render()};
+  document.getElementById('send').onclick=async()=>{
+    const row={voter:S.me,target:id,...S.draft,updated_at:new Date().toISOString()};
+    const {error}=await sb.from('votes').upsert(row);
+    if(error){toast('Error: '+error.message);return}
+    toast('¡Voto guardado! 🎄'); S.rating=null; await load().catch(()=>{}); render();
+  };
+}
+
+function bind(){
+  const q=s=>$app.querySelector(s);
+  $app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
+  const lo=q('#logout'); if(lo) lo.onclick=e=>{e.preventDefault();localStorage.removeItem('turron_me');S.me=null;render()};
+  $app.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{const id=b.dataset.rate;if(!S.turrones[id])return;
+    const v=myVote(id);S.draft=v?Object.fromEntries(CATS.map(c=>[c.k,v[c.k]])):{};S.rating=id;render();window.scrollTo(0,0)});
+  const f=q('#file'); if(f) f.onchange=async()=>{ if(!f.files[0])return; S.editName=q('#tname').value; S.pendingPhoto=await shrink(f.files[0]); render() };
+  const sv=q('#save'); if(sv) sv.onclick=async()=>{
+    const photo=S.pendingPhoto||(S.turrones[S.me]||{}).photo; const name=q('#tname').value.trim();
+    sv.disabled=true;
+    const {error}=await sb.from('turrones').upsert({owner:S.me,name,photo,updated_at:new Date().toISOString()});
+    if(error){toast('Error: '+error.message);sv.disabled=false;return}
+    S.pendingPhoto=null;S.editName=null;toast('¡Turrón guardado! 🍫');await load().catch(()=>{});S.tab='votar';render();
+  };
+  const rv=q('#reveal'); if(rv) rv.onclick=async()=>{
+    const {error}=await sb.from('config').update({revealed:true}).eq('id',1);
+    if(error){toast('Aún no se puede: '+error.message);return}
+    await load();S._confettiDone=false;render();
+  };
+}
+
+/* ---------- Foto reducida ---------- */
+function shrink(file){return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const M=800,r=Math.min(1,M/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};
+  img.onerror=rej;img.src=u})}
+
+/* ---------- Nieve y confeti ---------- */
+(function snow(){
+  const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,fl=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight;fl=Array.from({length:Math.round(W/12)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.8,s:Math.random()*.8+.3,d:Math.random()*Math.PI*2}))}
+  size();addEventListener('resize',size);
+  (function tick(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.8)';
+    fl.forEach(f=>{f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.5;if(f.y>H){f.y=-5;f.x=Math.random()*W}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()});
+    requestAnimationFrame(tick)})();
+})();
+function confetti(){
+  const c=document.getElementById('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#e9c46a','#ff5a5f','#2f9e6a','#fff','#b8862b'];
+  const p=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*4,vx:(Math.random()-.5)*3,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));
+  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.y+=q.vy;q.x+=q.vx;q.a+=q.va;x.save();x.translate(q.x,q.y);x.rotate(q.a);x.fillStyle=q.c;x.fillRect(-q.w/2,-q.h/2,q.w,q.h);x.restore()});
+    if(++t<420)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+/* ---------- Arranque ---------- */
+(async function init(){
+  const cfg=window.TURRONES_CONFIG||{};
+  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){
+    $app.innerHTML=brand()+`<div class="err">Falta conectar la base de datos. Rellena <b>config.js</b> con la URL y la clave de Supabase.</div>`;return}
+  sb=supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+  try{await load()}catch(e){$app.innerHTML=brand()+`<div class="err">No puedo conectar con la base de datos.<br><small>${esc(e.message||e)}</small><br>¿Has ejecutado el SQL en Supabase?</div>`;return}
+  if(S.me&&S.turrones[S.me])S.tab='votar'; else if(S.me)S.tab='mio';
+  render();
+  setInterval(async()=>{
+    if(document.hidden||S.rating) return;
+    const a=document.activeElement; if(a&&a.tagName==='INPUT'&&a.type==='text') return;
+    try{ if(await load()) render() }catch(e){}
+  },5000);
+})();
+</script>
+</body>
+</html>
