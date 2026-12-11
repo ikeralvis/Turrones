@@ -88,8 +88,6 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 <canvas id="confetti"></canvas>
 <main id="app"><div class="sub" style="margin-top:80px">Cargando… 🎄</div></main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
 <script>
 /* ---------- Datos fijos ---------- */
 const PEOPLE = [
@@ -110,7 +108,12 @@ const pEmoji = id => (PEOPLE.find(p=>p.id===id)||{}).e||'';
 /* ---------- Estado ---------- */
 const S = { me:localStorage.getItem('turron_me'), tab:'votar', rating:null, draft:null,
             turrones:{}, votes:[], revealed:false, sig:'', pendingPhoto:null, editName:null };
-let sb=null;
+async function api(path,body){
+  const r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok) throw new Error(j.error||('Error '+r.status));
+  return j;
+}
 const $app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -118,13 +121,11 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* ---------- Carga ---------- */
 async function load(){
-  const [t,v,c]=await Promise.all([
-    sb.from('turrones').select('*'),sb.from('votes').select('*'),sb.from('config').select('*').eq('id',1).maybeSingle()]);
-  if(t.error||v.error) throw (t.error||v.error);
-  const turrones={}; (t.data||[]).forEach(r=>turrones[r.owner]=r);
-  const sig=JSON.stringify([ (t.data||[]).map(r=>[r.owner,r.name,r.updated_at]), v.data, c.data&&c.data.revealed ]);
+  const d=await api('state');
+  const turrones={}; d.turrones.forEach(r=>turrones[r.owner]=r);
+  const sig=JSON.stringify([d.turrones.map(r=>[r.owner,r.name,r.updated_at]),d.votes,d.revealed]);
   const changed=sig!==S.sig; S.sig=sig;
-  S.turrones=turrones; S.votes=v.data||[]; S.revealed=!!(c.data&&c.data.revealed);
+  S.turrones=turrones; S.votes=d.votes; S.revealed=d.revealed;
   return changed;
 }
 const myVote=t=>S.votes.find(v=>v.voter===S.me&&v.target===t);
@@ -228,9 +229,7 @@ function renderRate(){
   $app.querySelectorAll('.stars').forEach(el=>el.querySelectorAll('.star').forEach(b=>b.onclick=()=>{S.draft[el.dataset.cat]=+b.dataset.n;renderRate()}));
   document.getElementById('back').onclick=()=>{S.rating=null;render()};
   document.getElementById('send').onclick=async()=>{
-    const row={voter:S.me,target:id,...S.draft,updated_at:new Date().toISOString()};
-    const {error}=await sb.from('votes').upsert(row);
-    if(error){toast('Error: '+error.message);return}
+    try{await api('vote',{voter:S.me,target:id,...S.draft})}catch(e){toast(e.message);return}
     toast('¡Voto guardado! 🎄'); S.rating=null; await load().catch(()=>{}); render();
   };
 }
@@ -245,13 +244,11 @@ function bind(){
   const sv=q('#save'); if(sv) sv.onclick=async()=>{
     const photo=S.pendingPhoto||(S.turrones[S.me]||{}).photo; const name=q('#tname').value.trim();
     sv.disabled=true;
-    const {error}=await sb.from('turrones').upsert({owner:S.me,name,photo,updated_at:new Date().toISOString()});
-    if(error){toast('Error: '+error.message);sv.disabled=false;return}
+    try{await api('turron',{owner:S.me,name,photo})}catch(e){toast(e.message);sv.disabled=false;return}
     S.pendingPhoto=null;S.editName=null;toast('¡Turrón guardado! 🍫');await load().catch(()=>{});S.tab='votar';render();
   };
   const rv=q('#reveal'); if(rv) rv.onclick=async()=>{
-    const {error}=await sb.from('config').update({revealed:true}).eq('id',1);
-    if(error){toast('Aún no se puede: '+error.message);return}
+    try{await api('reveal',{})}catch(e){toast(e.message);return}
     await load();S._confettiDone=false;render();
   };
 }
@@ -283,11 +280,7 @@ function confetti(){
 
 /* ---------- Arranque ---------- */
 (async function init(){
-  const cfg=window.TURRONES_CONFIG||{};
-  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){
-    $app.innerHTML=brand()+`<div class="err">Falta conectar la base de datos. Rellena <b>config.js</b> con la URL y la clave de Supabase.</div>`;return}
-  sb=supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
-  try{await load()}catch(e){$app.innerHTML=brand()+`<div class="err">No puedo conectar con la base de datos.<br><small>${esc(e.message||e)}</small><br>¿Has ejecutado el SQL en Supabase?</div>`;return}
+  try{await load()}catch(e){$app.innerHTML=brand()+`<div class="err">No puedo conectar con la base de datos.<br><small>${esc(e.message||e)}</small></div>`;return}
   if(S.me&&S.turrones[S.me])S.tab='votar'; else if(S.me)S.tab='mio';
   render();
   setInterval(async()=>{
