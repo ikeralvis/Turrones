@@ -14,13 +14,14 @@
   --pine:#0f3b2e; --card:#5c1022cc;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#2a0610}
 html,body{margin:0;min-height:100%}
 body{
   font-family:'Nunito',system-ui,sans-serif;color:var(--cream);
   background:radial-gradient(1200px 700px at 50% -10%,#8b1a33 0%,var(--wine) 55%,#2a0610 100%) fixed;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
-#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+#snow{position:fixed;top:0;left:0;pointer-events:none;z-index:0}
 main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px 60px}
 h1,h2,h3{font-family:'Playfair Display',serif;margin:0}
 .brand{text-align:center;padding:10px 0 4px}
@@ -79,8 +80,11 @@ input[type=file]{display:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:#3a0a14;font-weight:800;padding:10px 18px;border-radius:99px;z-index:9;box-shadow:0 6px 20px #0008}
 .err{background:#ffdddd22;border:1px solid #ff8a8a;padding:14px;border-radius:14px;line-height:1.5}
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
-.shine{animation:shine 3s ease-in-out infinite}
-@keyframes shine{50%{filter:brightness(1.25)}}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.num{padding:11px 0;font-weight:800;font-size:1.05rem;border-radius:12px;background:#00000033;color:#f3dcc0;border:1px solid #e9c46a33}
+.num.on{background:linear-gradient(180deg,#fff0c2,var(--gold));color:#3a0a14;border-color:var(--gold)}
+.danger{margin-top:26px;text-align:center}
+.danger button{background:none;color:#f3dcc0;opacity:.6;text-decoration:underline;font-size:.8rem;padding:8px}
 </style>
 </head>
 <body>
@@ -96,11 +100,18 @@ const PEOPLE = [
 ];
 const CATS = [
   {k:'sabor',n:'Sabor',h:'¿Está buenísimo?',e:'😋'},
-  {k:'originalidad',n:'Originalidad',h:'¿Qué idea de relleno!',e:'💡'},
-  {k:'crujintuz',n:'Crujintuz',h:'Crujiente y textura',e:'🥜'},
-  {k:'presentacion',n:'Presentación',h:'Vistoso y premium',e:'✨'},
-  {k:'navidad',n:'Toque navideño',h:'Espíritu de la Navidad',e:'🎄'}
+  {k:'originalidad',n:'Originalidad',h:'¡Qué idea de relleno!',e:'💡'},
+  {k:'crujintuz',n:'Crujintuz',h:'Lo crujiente',e:'🥜'},
+  {k:'textura',n:'Textura',h:'Cremoso, fundente, suave…',e:'🍫'},
+  {k:'relleno',n:'Relleno',h:'Cantidad y calidad',e:'🎁'},
+  {k:'dulzor',n:'Equilibrio de dulzor',h:'Ni empalaga ni falta',e:'⚖️'},
+  {k:'presentacion',n:'Presentación',h:'Cuidado y detalle',e:'🎀'},
+  {k:'vistoso',n:'Lo vistoso / premium',h:'Entra por los ojos',e:'✨'},
+  {k:'navidad',n:'Toque navideño',h:'Espíritu de la Navidad',e:'🎄'},
+  {k:'repetir',n:'Ganas de repetir',h:'¿Te comerías otro ya?',e:'🔁'}
 ];
+const MAXS=10;
+const fmt=n=>n.toFixed(2).replace('.',',');
 const NEEDED = PEOPLE.length*(PEOPLE.length-1);
 const pName = id => (PEOPLE.find(p=>p.id===id)||{}).name||id;
 const pEmoji = id => (PEOPLE.find(p=>p.id===id)||{}).e||'';
@@ -173,7 +184,7 @@ function viewMine(){
 function viewVote(){
   const others=PEOPLE.filter(p=>p.id!==S.me);
   const done=myDone();
-  return `<p class="sub">Puntúa los turrones de los demás (1–5 en cada categoría). El tuyo no se vota.</p>
+  return `<p class="sub">Puntúa de 1 a 10 cada categoría en los turrones de los demás. El tuyo no se vota.</p>
   <div class="progress"><i style="width:${done/others.length*100}%"></i></div>
   <p class="sub" style="margin-top:6px">${done} de ${others.length} votados</p>
   ${others.map(p=>{const t=S.turrones[p.id];const v=myVote(p.id);
@@ -182,6 +193,8 @@ function viewVote(){
       ${t&&t.photo?`<img src="${t.photo}" alt="">`:'<div class="ph-empty">🍫</div>'}
       <div><h3>${esc(t&&t.name?t.name:'Turrón de '+p.name)}</h3><div class="sub" style="text-align:left;margin:2px 0 6px">de ${p.name} ${p.e}</div>${pill}</div></button></div>`}).join('')}`;
 }
+
+function resetBtn(){return `<div class="danger"><button id="reset">Reiniciar toda la partida</button></div>`}
 
 function viewResults(){
   const n=S.votes.length;
@@ -194,26 +207,27 @@ function viewResults(){
       <div class="progress"><i style="width:${pct}%"></i></div>
       <p class="sub" style="margin-top:6px"><b>${n}</b> de ${NEEDED} votaciones</p>
       ${PEOPLE.map(p=>{const c=S.votes.filter(v=>v.voter===p.id).length;return `<div class="who"><span>${p.e} ${p.name}</span><span>${c}/${PEOPLE.length-1} ${c===PEOPLE.length-1?'✅':''}</span></div>`}).join('')}
-      <button class="btn shine" id="reveal" style="margin-top:16px" ${can?'':'disabled'}>🏆 Revelar ganadores</button></div>`;
-    return html;
+      <button class="btn" id="reveal" style="margin-top:16px" ${can?'':'disabled'}>🏆 Revelar ganadores</button></div>`;
+    html+=resetBtn();return html;
   }
   const rows=PEOPLE.map(p=>{
     const vs=S.votes.filter(v=>v.target===p.id);
-    const tot=vs.reduce((a,v)=>a+CATS.reduce((s,c)=>s+v[c.k],0),0);
-    const avg={}; CATS.forEach(c=>avg[c.k]=vs.length?vs.reduce((s,v)=>s+v[c.k],0)/vs.length:0);
-    return {p,t:S.turrones[p.id]||{},tot,avg,max:vs.length*CATS.length*5};
-  }).sort((a,b)=>b.tot-a.tot);
+    const tot=vs.reduce((a,v)=>a+CATS.reduce((s,c)=>s+v.scores[c.k],0),0);
+    const avg={}; CATS.forEach(c=>avg[c.k]=vs.length?vs.reduce((s,v)=>s+v.scores[c.k],0)/vs.length:0);
+    const mean=vs.length?tot/(vs.length*CATS.length):0;
+    return {p,t:S.turrones[p.id]||{},tot,avg,mean};
+  }).sort((a,b)=>b.tot-a.tot||b.mean-a.mean);
   const pod=i=>{const r=rows[i];if(!r)return '';const m=['🥇','🥈','🥉'][i];
     return `<div class="pod p${i+1}"><div class="medal">${m}</div>${r.t.photo?`<img src="${r.t.photo}" alt="">`:'<div class="ph-empty">🍫</div>'}
-    <div class="nm">${esc(r.t.name||'Turrón de '+r.p.name)}</div><div class="sub" style="margin:0">${r.p.name}</div><div class="pts">${r.tot} pts</div><div class="step">${i+1}</div></div>`};
+    <div class="nm">${esc(r.t.name||'Turrón de '+r.p.name)}</div><div class="sub" style="margin:0">${r.p.name}</div><div class="pts">${fmt(r.mean)} / 10</div><div class="step">${i+1}</div></div>`};
   html+=`<div class="card gold-frame"><h2 style="text-align:center">🏆 ¡Tenemos ganador! 🏆</h2>
     <div class="podium">${pod(1)}${pod(0)}${pod(2)}</div></div>`;
-  if(rows[3]) html+=`<div class="card"><div class="who"><span>4º · ${esc(rows[3].t.name||'Turrón de '+rows[3].p.name)} (${rows[3].p.name})</span><span>${rows[3].tot} pts</span></div></div>`;
+  if(rows[3]) html+=`<div class="card"><div class="who"><span>4º · ${esc(rows[3].t.name||'Turrón de '+rows[3].p.name)} (${rows[3].p.name})</span><span>${fmt(rows[3].mean)} / 10</span></div></div>`;
   html+=`<div class="card"><h3 style="margin-bottom:8px">Mejor en cada categoría</h3>`+CATS.map(c=>{
     const best=[...rows].sort((a,b)=>b.avg[c.k]-a.avg[c.k])[0];
-    return `<div class="catwin"><span>${c.e} ${c.n}</span><span><b>${esc(best.p.name)}</b> · ${best.avg[c.k].toFixed(1)}</span></div>`}).join('')+`</div>`;
-  html+=`<div class="card"><h3 style="margin-bottom:8px">Puntuación media</h3>`+rows.map(r=>`<div class="who"><span>${r.p.e} ${r.p.name}</span><span>${(r.tot/Math.max(1,r.max/5)).toFixed(2)} / 5</span></div>`).join('')+`</div>`;
-  return html;
+    return `<div class="catwin"><span>${c.e} ${c.n}</span><span><b>${esc(best.p.name)}</b> · ${fmt(best.avg[c.k])}</span></div>`}).join('')+`</div>`;
+  html+=`<div class="card"><h3 style="margin-bottom:8px">Nota media (sobre 10)</h3>`+rows.map(r=>`<div class="who"><span>${r.p.e} ${r.p.name}</span><span>${fmt(r.mean)} / 10</span></div>`).join('')+`</div>`;
+  html+=resetBtn();return html;
 }
 
 function renderRate(){
@@ -223,13 +237,13 @@ function renderRate(){
   <h2 style="text-align:center;margin-top:12px">${esc(t.name||'Turrón de '+pName(id))}</h2>
   <div class="sub" style="margin-bottom:0">de ${pName(id)} ${pEmoji(id)}</div></div>
   <div class="card">${CATS.map(c=>`<div class="cat"><div class="lbl"><span>${c.e} ${c.n}</span><span class="hint">${c.h}</span></div>
-    <div class="stars" data-cat="${c.k}">${[1,2,3,4,5].map(n=>`<button class="star ${S.draft[c.k]>=n?'on':''}" data-n="${n}">★</button>`).join('')}</div></div>`).join('')}
+    <div class="nums" data-cat="${c.k}">${Array.from({length:MAXS},(_,i)=>i+1).map(n=>`<button class="num ${S.draft[c.k]===n?'on':''}" data-n="${n}">${n}</button>`).join('')}</div></div>`).join('')}
     <button class="btn" id="send" ${CATS.every(c=>S.draft[c.k])?'':'disabled'}>Guardar voto</button>
     <button class="btn ghost" id="back" style="margin-top:10px">Volver</button></div>`;
-  $app.querySelectorAll('.stars').forEach(el=>el.querySelectorAll('.star').forEach(b=>b.onclick=()=>{S.draft[el.dataset.cat]=+b.dataset.n;renderRate()}));
+  $app.querySelectorAll('.nums').forEach(el=>el.querySelectorAll('.num').forEach(b=>b.onclick=()=>{const y=scrollY;S.draft[el.dataset.cat]=+b.dataset.n;renderRate();scrollTo(0,y)}));
   document.getElementById('back').onclick=()=>{S.rating=null;render()};
   document.getElementById('send').onclick=async()=>{
-    try{await api('vote',{voter:S.me,target:id,...S.draft})}catch(e){toast(e.message);return}
+    try{await api('vote',{voter:S.me,target:id,scores:S.draft})}catch(e){toast(e.message);return}
     toast('¡Voto guardado! 🎄'); S.rating=null; await load().catch(()=>{}); render();
   };
 }
@@ -239,13 +253,19 @@ function bind(){
   $app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
   const lo=q('#logout'); if(lo) lo.onclick=e=>{e.preventDefault();localStorage.removeItem('turron_me');S.me=null;render()};
   $app.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{const id=b.dataset.rate;if(!S.turrones[id])return;
-    const v=myVote(id);S.draft=v?Object.fromEntries(CATS.map(c=>[c.k,v[c.k]])):{};S.rating=id;render();window.scrollTo(0,0)});
+    const v=myVote(id);S.draft=v?{...v.scores}:{};S.rating=id;render();window.scrollTo(0,0)});
   const f=q('#file'); if(f) f.onchange=async()=>{ if(!f.files[0])return; S.editName=q('#tname').value; S.pendingPhoto=await shrink(f.files[0]); render() };
   const sv=q('#save'); if(sv) sv.onclick=async()=>{
     const photo=S.pendingPhoto||(S.turrones[S.me]||{}).photo; const name=q('#tname').value.trim();
     sv.disabled=true;
     try{await api('turron',{owner:S.me,name,photo})}catch(e){toast(e.message);sv.disabled=false;return}
     S.pendingPhoto=null;S.editName=null;toast('¡Turrón guardado! 🍫');await load().catch(()=>{});S.tab='votar';render();
+  };
+  const rs=q('#reset'); if(rs) rs.onclick=async()=>{
+    if(!confirm('¿Seguro? Se borrarán TODOS los turrones, fotos y votos de todos.')) return;
+    const t=prompt('Para confirmar escribe: REINICIAR'); if(t!=='REINICIAR'){toast('Cancelado');return}
+    try{await api('reset',{confirm:'REINICIAR'})}catch(e){toast(e.message);return}
+    S.pendingPhoto=null;S.editName=null;S._confettiDone=false;S.tab='mio';await load();toast('Partida reiniciada ♻️');render();
   };
   const rv=q('#reveal'); if(rv) rv.onclick=async()=>{
     try{await api('reveal',{})}catch(e){toast(e.message);return}
@@ -263,12 +283,27 @@ function shrink(file){return new Promise((res,rej)=>{
 
 /* ---------- Nieve y confeti ---------- */
 (function snow(){
-  const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,fl=[];
-  function size(){W=c.width=innerWidth;H=c.height=innerHeight;fl=Array.from({length:Math.round(W/12)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.8,s:Math.random()*.8+.3,d:Math.random()*Math.PI*2}))}
+  const c=document.getElementById('snow'),x=c.getContext('2d');
+  const dpr=Math.min(2,devicePixelRatio||1);let W=0,H=0,fl=[],last=0;
+  const mk=(init)=>({x:Math.random()*W,y:init?Math.random()*H:-10,r:Math.random()*2+1,v:25+Math.random()*35,ph:Math.random()*6.28,sw:8+Math.random()*14,o:.45+Math.random()*.45});
+  function size(){
+    const w=innerWidth,h=Math.max(innerHeight,screen.height||0);
+    if(w===W&&h<=H) return;           // la barra del navegador móvil no debe reiniciar la nieve
+    W=w;H=h;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.round(Math.min(70,W/9)); while(fl.length<n)fl.push(mk(true)); fl.length=n;
+  }
   size();addEventListener('resize',size);
-  (function tick(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.8)';
-    fl.forEach(f=>{f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.5;if(f.y>H){f.y=-5;f.x=Math.random()*W}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()});
-    requestAnimationFrame(tick)})();
+  requestAnimationFrame(function tick(t){
+    const dt=Math.min(.05,(t-last)/1000||0);last=t;
+    x.clearRect(0,0,W,H);
+    for(const f of fl){
+      f.y+=f.v*dt;f.ph+=dt;
+      if(f.y>H+10){Object.assign(f,mk(false));}
+      const px=f.x+Math.sin(f.ph)*f.sw;
+      x.globalAlpha=f.o;x.fillStyle='#fff';x.beginPath();x.arc(px,f.y,f.r,0,6.283);x.fill();
+    }
+    requestAnimationFrame(tick);
+  });
 })();
 function confetti(){
   const c=document.getElementById('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;

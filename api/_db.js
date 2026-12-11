@@ -1,7 +1,8 @@
 import { createClient } from "@libsql/client";
 
 export const PEOPLE = ["iker", "mikel", "lierni", "maider"];
-export const CATS = ["sabor", "originalidad", "crujintuz", "presentacion", "navidad"];
+export const CATS = ["sabor","originalidad","crujintuz","textura","relleno","dulzor","presentacion","vistoso","navidad","repetir"];
+export const MAX = 10;
 export const NEEDED = PEOPLE.length * (PEOPLE.length - 1);
 
 let client, ready;
@@ -20,10 +21,9 @@ export function init() {
     ready = db().batch([
       `CREATE TABLE IF NOT EXISTS turrones (
          owner TEXT PRIMARY KEY, name TEXT, photo TEXT, updated_at TEXT)`,
-      `CREATE TABLE IF NOT EXISTS votes (
-         voter TEXT NOT NULL, target TEXT NOT NULL,
-         sabor INT NOT NULL, originalidad INT NOT NULL, crujintuz INT NOT NULL,
-         presentacion INT NOT NULL, navidad INT NOT NULL, updated_at TEXT,
+      `DROP TABLE IF EXISTS votes`,
+      `CREATE TABLE IF NOT EXISTS votes2 (
+         voter TEXT NOT NULL, target TEXT NOT NULL, scores TEXT NOT NULL, updated_at TEXT,
          PRIMARY KEY (voter, target))`,
       `CREATE TABLE IF NOT EXISTS config (id INT PRIMARY KEY, revealed INT NOT NULL DEFAULT 0)`,
       `INSERT OR IGNORE INTO config (id, revealed) VALUES (1, 0)`,
